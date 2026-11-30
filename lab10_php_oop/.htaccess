@@ -1,0 +1,13 @@
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Sesuaikan dengan nama folder project (di htdocs/docroot)
+    RewriteBase /lab10_php_oop/
+
+    # Jika file/folder fisik ada (css, js, latihan/*.php), layani langsung
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Selain itu teruskan ke front controller sebagai PATH_INFO
+    RewriteRule ^(.*)$ index.php/$1 [QSA,L]
+</IfModule>
