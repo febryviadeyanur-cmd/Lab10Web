@@ -11,7 +11,10 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
     email VARCHAR(120) NOT NULL UNIQUE,
-    alamat VARCHAR(255) NULL
+    alamat VARCHAR(255) NULL,
+    -- Praktikum 11: autentikasi dan hak akses
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'user'
 );
 
 -- Tabel untuk modul kategori (Latihan Pengayaan D)
@@ -34,10 +37,12 @@ CREATE TABLE artikel (
         REFERENCES kategori(id) ON DELETE SET NULL
 );
 
-INSERT INTO users (nama, email, alamat) VALUES
-('Febryvia Deya', 'febryvia@example.com', 'Bekasi, Jawa Barat'),
-('Budi Santoso', 'budi@example.com', 'Cikarang'),
-('Siti Aminah', 'siti@example.com', NULL);
+-- Akun contoh memakai hash dari string acak (password aslinya tidak diketahui),
+-- jadi tidak bisa dipakai login. Buat akun uji lewat halaman /auth/register.
+INSERT INTO users (nama, email, alamat, password_hash, role) VALUES
+('Febryvia Deya', 'febryvia@example.com', 'Bekasi, Jawa Barat', '$2y$10$u0Lb0e.NN.srcCpWKn6mvu/rgT1abOOSJ98mOrE6KO.YkoixMLIrO', 'user'),
+('Budi Santoso', 'budi@example.com', 'Cikarang', '$2y$10$u0Lb0e.NN.srcCpWKn6mvu/rgT1abOOSJ98mOrE6KO.YkoixMLIrO', 'user'),
+('Siti Aminah', 'siti@example.com', NULL, '$2y$10$u0Lb0e.NN.srcCpWKn6mvu/rgT1abOOSJ98mOrE6KO.YkoixMLIrO', 'user');
 
 INSERT INTO kategori (nama, deskripsi) VALUES
 ('Teknologi', 'Berita dan tutorial teknologi'),

@@ -1,21 +1,20 @@
 <?php
-// Front controller + router (whitelist route) untuk aplikasi modular.
+
 define("APP_RUN", true);
 session_start();
-ob_start();   // memungkinkan redirect setelah template header dimuat
+ob_start();
 
 require_once __DIR__ . "/class/Database.php";
 require_once __DIR__ . "/class/Form.php";
 require_once __DIR__ . "/class/Helper.php";
+require_once __DIR__ . "/class/Auth.php";   // BARU
 
-// ---- Routing: PATH_INFO -> modul/halaman ----
 $path     = $_SERVER["PATH_INFO"] ?? "/artikel/index";
 $segments = array_values(array_filter(explode("/", trim($path, "/"))));
 
 $module = $segments[0] ?? "artikel";
 $page   = $segments[1] ?? "index";
 
-// Whitelist: hanya route terdaftar yang boleh dijalankan
 $routes = [
     "artikel/index"  => __DIR__ . "/module/artikel/index.php",
     "artikel/tambah" => __DIR__ . "/module/artikel/tambah.php",
@@ -29,14 +28,46 @@ $routes = [
     "user/tambah" => __DIR__ . "/module/user/tambah.php",
     "user/ubah"   => __DIR__ . "/module/user/ubah.php",
     "user/hapus"  => __DIR__ . "/module/user/hapus.php",
+    // BARU (Praktikum 11)
+    "auth/register"   => __DIR__ . "/module/auth/register.php",
+    "auth/login"      => __DIR__ . "/module/auth/login.php",
+    "auth/logout"     => __DIR__ . "/module/auth/logout.php",
+    "dashboard/index" => __DIR__ . "/module/dashboard/index.php",
+    "profil/index"    => __DIR__ . "/module/profil/index.php",
+    "admin/kelola"    => __DIR__ . "/module/admin/kelola.php",
 ];
 
 $titles = [
     "artikel" => "Artikel", "kategori" => "Kategori", "user" => "Pengguna",
+    "auth" => "Autentikasi", "dashboard" => "Dashboard", "profil" => "Profil", "admin" => "Admin",
 ];
 $routeKey = $module . "/" . $page;
 
-// Koneksi database dipakai bersama oleh semua modul
+// Route yang wajib login
+$protectedRoutes = [
+    "dashboard/index", "profil/index",
+    "artikel/tambah", "artikel/ubah", "artikel/hapus",
+    "kategori/tambah", "kategori/ubah", "kategori/hapus",
+];
+
+// Route khusus admin
+$adminRoutes = [
+    "user/index", "user/tambah", "user/ubah", "user/hapus",
+    "admin/kelola",
+];
+
+$found = count($segments) <= 2 && isset($routes[$routeKey]);
+
+// Pemeriksaan akses di sisi server
+if ($found) {
+    if (in_array($routeKey, $adminRoutes, true)) {
+        Auth::requireRole("admin");
+    } elseif (in_array($routeKey, $protectedRoutes, true)) {
+        Auth::requireLogin();
+    }
+}
+
+// Koneksi database
 $db = null;
 $dbError = null;
 try {
@@ -45,7 +76,6 @@ try {
     $dbError = $e->getMessage();
 }
 
-$found = count($segments) <= 2 && isset($routes[$routeKey]);
 $pageTitle = $found ? ($titles[$module] ?? "Aplikasi") : "404";
 
 include __DIR__ . "/template/header.php";

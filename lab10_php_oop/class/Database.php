@@ -1,21 +1,15 @@
 <?php
-/**
- * Class Database - pembungkus koneksi dan operasi data berbasis MySQLi.
- * Semua nilai dari pengguna dikirim lewat prepared statement (bind_param),
- * sehingga tidak digabungkan langsung ke string SQL.
- * Nama tabel/kolom tidak bisa di-bind, jadi dibatasi dengan pola identifier yang aman.
- */
+
 class Database
 {
     protected $conn;
-    protected $affected = 0;   // baris terpengaruh pada statement terakhir
-    protected $lastId = 0;     // id AUTO_INCREMENT terakhir
+    protected $affected = 0;  
+    protected $lastId = 0;     
 
     public function __construct()
     {
         require __DIR__ . '/../config.php';
 
-        // Laporkan error MySQLi sebagai exception agar mudah ditangani.
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
         try {
@@ -25,13 +19,12 @@ class Database
             );
             $this->conn->set_charset("utf8mb4");
         } catch (mysqli_sql_exception $e) {
-            // Detail error hanya ke log, tidak ditampilkan ke pengguna.
+           
             error_log($e->getMessage());
             throw new RuntimeException("Koneksi database gagal.");
         }
     }
 
-    /** Validasi nama tabel/kolom (identifier tidak dapat dijadikan parameter). */
     private function ident($name)
     {
         if (!is_string($name) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name)) {
@@ -40,7 +33,6 @@ class Database
         return "`" . $name . "`";
     }
 
-    /** Menentukan tipe bind_param untuk tiap nilai. */
     private function types(array $values)
     {
         $t = "";
@@ -50,10 +42,6 @@ class Database
         return $t;
     }
 
-    /**
-     * Menjalankan SQL dengan prepared statement.
-     * SELECT  -> array hasil (assoc); INSERT/UPDATE/DELETE -> true.
-     */
     public function query($sql, array $params = [])
     {
         $stmt = $this->conn->prepare($sql);
@@ -74,7 +62,6 @@ class Database
         return true;
     }
 
-    /** Membaca data: get('users', ['id' => 1], 'nama ASC'). */
     public function get($table, array $where = [], $orderBy = null)
     {
         $sql = "SELECT * FROM " . $this->ident($table);
@@ -96,7 +83,6 @@ class Database
         return $this->query($sql, $params);
     }
 
-    /** Mengambil satu baris (atau null). */
     public function getOne($table, array $where)
     {
         $rows = $this->get($table, $where);
@@ -150,18 +136,21 @@ class Database
     public function insertId()     { return $this->lastId; }
     public function affectedRows() { return $this->affected; }
 
-    // ---- Method sesuai contoh modul (versi prepared statement) ----
-
     public function getAllUsers()
     {
-        $result = $this->conn->query("SELECT id, nama, email, alamat FROM users ORDER BY id DESC");
+        $result = $this->conn->query("SELECT id, nama, email, alamat, role FROM users ORDER BY id DESC");
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    public function insertUser($nama, $email, $alamat = null)
+    // Sejak Praktikum 11 kolom password_hash wajib terisi. Jika tidak diberi hash,
+    // dibuat hash dari string acak sehingga akun tidak bisa dipakai login.
+    public function insertUser($nama, $email, $alamat = null, $passwordHash = null)
     {
-        $stmt = $this->conn->prepare("INSERT INTO users (nama, email, alamat) VALUES (?, ?, ?)");
-        $stmt->bind_param("sss", $nama, $email, $alamat);
+        $passwordHash = $passwordHash ?? password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, alamat, password_hash) VALUES (?, ?, ?, ?)"
+        );
+        $stmt->bind_param("ssss", $nama, $email, $alamat, $passwordHash);
         $ok = $stmt->execute();
         $this->affected = $stmt->affected_rows;
         $this->lastId   = $stmt->insert_id;
@@ -175,6 +164,35 @@ class Database
         $stmt->bind_param("i", $id);
         $ok = $stmt->execute();
         $this->affected = $stmt->affected_rows;
+        $stmt->close();
+        return $ok;
+    }
+
+    //Praktikum 11: autentikasi
+
+    public function findUserByEmail($email)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, nama, email, password_hash, role
+             FROM users WHERE email = ? LIMIT 1"
+        );
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc() ?: null;
+        $stmt->close();
+        return $row;
+    }
+
+    public function registerUser($nama, $email, $passwordHash)
+    {
+        $role = "user";
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, password_hash, role)
+             VALUES (?, ?, ?, ?)"
+        );
+        $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
+        $ok = $stmt->execute();
         $stmt->close();
         return $ok;
     }

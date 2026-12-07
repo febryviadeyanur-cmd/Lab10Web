@@ -7,14 +7,17 @@ $daftar = $db->query(
       ORDER BY a.id DESC"
 );
 ?>
+<?php $login = Auth::check(); ?>
 <h2>Daftar Artikel</h2>
+<?php if ($login): ?>
 <p><a class="btn" href="<?= Helper::e(Helper::url("artikel/tambah")) ?>">Tambah Artikel</a></p>
+<?php endif; ?>
 
 <table>
-    <thead><tr><th>No</th><th>Judul</th><th>Kategori</th><th>Status</th><th>Tag</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+    <thead><tr><th>No</th><th>Judul</th><th>Kategori</th><th>Status</th><th>Tag</th><th>Dibuat</th><?php if ($login): ?><th>Aksi</th><?php endif; ?></tr></thead>
     <tbody>
     <?php if (!$daftar): ?>
-        <tr><td colspan="7">Belum ada artikel.</td></tr>
+        <tr><td colspan="<?= $login ? 7 : 6 ?>">Belum ada artikel.</td></tr>
     <?php endif; ?>
     <?php foreach ($daftar as $no => $a): ?>
         <tr>
@@ -24,6 +27,7 @@ $daftar = $db->query(
             <td><span class="badge <?= Helper::e($a["status"]) ?>"><?= Helper::e($a["status"]) ?></span></td>
             <td><?= Helper::e($a["tag"] ?? "-") ?></td>
             <td><?= Helper::e(substr($a["created_at"], 0, 10)) ?></td>
+            <?php if ($login): ?>
             <td class="aksi">
                 <a class="btn btn-small" href="<?= Helper::e(Helper::url("artikel/ubah", ["id" => $a["id"]])) ?>">Ubah</a>
                 <form method="post" action="<?= Helper::e(Helper::url("artikel/hapus")) ?>" data-confirm="Hapus artikel ini?">
@@ -32,6 +36,7 @@ $daftar = $db->query(
                     <button type="submit" class="btn-small btn-danger">Hapus</button>
                 </form>
             </td>
+            <?php endif; ?>
         </tr>
     <?php endforeach; ?>
     </tbody>
