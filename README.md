@@ -1713,7 +1713,7 @@ Aplikasi ini masih dapat dikembangkan dengan menambahkan beberapa fitur, seperti
 
 Pengembangan tersebut dapat meningkatkan kemudahan penggunaan dan pemeliharaan aplikasi pada tahap berikutnya.
 
-## 16. Pertanyaan dan Jawaban Praktikum
+## Pertanyaan dan Jawaban Praktikum
 
 **1. Apa perbedaan API dan REST API?**
 
