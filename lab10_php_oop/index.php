@@ -35,6 +35,8 @@ $routes = [
     "dashboard/index" => __DIR__ . "/module/dashboard/index.php",
     "profil/index"    => __DIR__ . "/module/profil/index.php",
     "admin/kelola"    => __DIR__ . "/module/admin/kelola.php",
+    // BARU (Praktikum 12): halaman pemanggil API (Fetch)
+    "artikel/api-demo" => __DIR__ . "/module/artikel/api-demo.php",
 ];
 
 $titles = [
