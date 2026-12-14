@@ -1240,6 +1240,11 @@ Jika pengguna dapat memilih role sendiri, siapa pun bisa mendaftar sebagai admin
 Pengguna membuka halaman login dan mengisi email serta password, lalu mengirimkannya dengan metode POST. Server memeriksa token CSRF, kemudian mencari akun berdasarkan email dengan prepared statement. Jika akun ditemukan, `password_verify()` mencocokkan password yang diketik dengan hash di database. Apabila cocok, server memanggil `session_regenerate_id(true)`, menyimpan id, nama, email, dan role ke `$_SESSION["user"]`, lalu mengalihkan pengguna ke route dashboard. Pada permintaan berikutnya, browser mengirim cookie session, router memeriksa `Auth::requireLogin()`, dan karena session ditemukan, halaman dashboard ditampilkan beserta data pengguna. Jika email atau password salah, server hanya menampilkan pesan umum bahwa kombinasi tersebut tidak sesuai, tanpa menyebutkan yang keliru.
 
 .
+
+.
+
+.
+
 .
 
 # PRAKTIKUM 12 — INTEGRASI API DAN WEB DINAMIS
@@ -1707,6 +1712,9 @@ Aplikasi ini masih dapat dikembangkan dengan menambahkan beberapa fitur, seperti
 5. Pengujian otomatis untuk setiap endpoint API.
 
 Pengembangan tersebut dapat meningkatkan kemudahan penggunaan dan pemeliharaan aplikasi pada tahap berikutnya.
+
+
+
 
 ## 12. Referensi
 
