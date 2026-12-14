@@ -1713,8 +1713,54 @@ Aplikasi ini masih dapat dikembangkan dengan menambahkan beberapa fitur, seperti
 
 Pengembangan tersebut dapat meningkatkan kemudahan penggunaan dan pemeliharaan aplikasi pada tahap berikutnya.
 
+## 16. Pertanyaan dan Jawaban Praktikum
 
+**1. Apa perbedaan API dan REST API?**
 
+API (Application Programming Interface) merupakan antarmuka yang memungkinkan perangkat lunak saling berkomunikasi. REST API adalah salah satu bentuk API yang menggunakan prinsip REST dan protokol HTTP untuk mengakses serta mengelola resource.
+
+**2. Apa fungsi endpoint?**
+
+Endpoint berfungsi sebagai alamat atau jalur yang digunakan client untuk mengakses resource pada server. Contohnya, `/api/artikel` digunakan untuk mengakses data artikel melalui API.
+
+**3. Jelaskan perbedaan GET, POST, PUT/PATCH, dan DELETE.**
+
+- GET digunakan untuk mengambil atau membaca data.
+- POST digunakan untuk menambahkan data baru.
+- PUT digunakan untuk memperbarui seluruh data pada suatu resource.
+- PATCH digunakan untuk memperbarui sebagian data.
+- DELETE digunakan untuk menghapus data.
+
+**4. Mengapa API sering menggunakan JSON?**
+
+JSON digunakan karena memiliki format teks yang sederhana, ringan, dan mudah diproses oleh berbagai bahasa pemrograman. JSON memudahkan pertukaran data antara client dan server.
+
+**5. Apa perbedaan request body JSON dengan form-urlencoded?**
+
+Request body JSON mengirimkan data dalam format JSON, sedangkan form-urlencoded mengirimkan data dalam format pasangan key-value yang dikodekan menggunakan URL encoding. Keduanya digunakan untuk mengirimkan data dari client ke server, tetapi memiliki format dan cara pengolahan yang berbeda.
+
+**6. Mengapa response.ok perlu diperiksa sebelum memproses Fetch?**
+
+`response.ok` perlu diperiksa untuk mengetahui apakah respons HTTP berhasil. Jika status respons tidak menunjukkan keberhasilan, program dapat menangani kesalahan terlebih dahulu sebelum memproses data lebih lanjut.
+
+**7. Apa fungsi JSON.stringify() dan response.json()?**
+
+`JSON.stringify()` berfungsi mengubah objek JavaScript menjadi string JSON agar dapat dikirimkan ke server. Sementara itu, `response.json()` digunakan untuk membaca dan mengubah respons JSON dari server menjadi objek JavaScript.
+
+**8. Mengapa POST harus divalidasi di server?**
+
+Validasi di server diperlukan untuk memastikan data yang dikirimkan sesuai dengan ketentuan aplikasi. Validasi ini penting karena validasi pada JavaScript dapat dilewati oleh pengguna, sehingga server tetap harus memeriksa data sebelum menyimpannya ke database.
+
+**9. Mengapa API berbasis session cookie perlu mempertimbangkan CSRF?**
+
+Karena browser dapat mengirimkan cookie session secara otomatis ketika melakukan request ke server. CSRF dapat memanfaatkan kondisi tersebut untuk mengirimkan request tanpa sepengetahuan pengguna. Oleh karena itu, diperlukan perlindungan CSRF untuk memastikan request berasal dari sumber yang sah.
+
+**10. Apa perbedaan status 401, 403, 404, dan 500?**
+
+- **401 Unauthorized:** Pengguna belum terautentikasi atau belum login.
+- **403 Forbidden:** Pengguna tidak memiliki izin untuk mengakses resource.
+- **404 Not Found:** Resource atau alamat yang diminta tidak ditemukan.
+- **500 Internal Server Error:** Terjadi kesalahan pada sisi server saat memproses request.
 
 ## 12. Referensi
 
